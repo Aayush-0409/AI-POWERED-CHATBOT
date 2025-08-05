@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ChatBot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+    <div class="chatbox">
+        <h2>AI-Powered ChatBot</h2>
+        <div id="chatlog" class="chatlog"></div>
+        <input type="text" id="userInput" placeholder="Type your message..." autocomplete="off">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        function sendMessage() {
+            let userText = document.getElementById("userInput").value;
+            if (userText.trim() === "") return;
+            document.getElementById("chatlog").innerHTML += "<div class='user'>You: " + userText + "</div>";
+            fetch("/get", {
+                method: "POST",
+                headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                body: "msg=" + encodeURIComponent(userText)
+            }).then(response => response.text())
+              .then(botReply => {
+                document.getElementById("chatlog").innerHTML += "<div class='bot'>Bot: " + botReply + "</div>";
+                document.getElementById("userInput").value = "";
+              });
+        }
+    </script>
+</body>
+</html>
